@@ -20,8 +20,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;36.0.0"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;36.0.0'
+
+      - name: Verify Android SDK
+        run: sdkmanager --version
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -39,7 +44,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.OVERLAY_KEY_ALIAS }}
         run: |
           set -euo pipefail
-          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          TOOLS="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/36.0.0"
           KEYSTORE="$RUNNER_TEMP/overlay.jks"
 
           if [[ -n "$KEYSTORE_BASE64" ]]; then
